@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>PrintScale — draw, measure &amp; print at real size</title>
+<meta name="description" content="Draw shapes, lines and images at true physical size on A0–A6, Letter, Legal and more, then export an exact-scale PDF.">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<svg class="icon-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M5 3l14 8-6.2 1.2L10 19.5z"/></symbol>
+  <symbol id="i-line" viewBox="0 0 24 24"><path d="M4 20L20 4"/><circle cx="4" cy="20" r="1.6"/><circle cx="20" cy="4" r="1.6"/></symbol>
+  <symbol id="i-rect" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1"/></symbol>
+  <symbol id="i-ellipse" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8" ry="6.5"/></symbol>
+  <symbol id="i-polyline" viewBox="0 0 24 24"><polyline points="3 17 8 8 13 13 18 5 21 9"/><circle cx="3" cy="17" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="13" cy="13" r="1.4"/><circle cx="18" cy="5" r="1.4"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M15.5 4.5l4 4L8 20H4v-4z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 5h14M12 5v14M8.5 19h7"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5-9 9"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/></symbol>
+  <symbol id="i-front" viewBox="0 0 24 24"><rect x="7" y="3" width="12" height="12" rx="1.5"/><path d="M3 13v8h8"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><rect x="5" y="9" width="12" height="12" rx="1.5"/><path d="M21 11V3h-8"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.2A11 11 0 0112 5c6.5 0 10 7 10 7a17 17 0 01-3.2 4.2M6.3 6.3A17 17 0 002 12s3.5 7 10 7a11 11 0 004.5-1"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 017.5-2"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 18H4v-7h16v7h-3"/><rect x="7" y="14" width="10" height="7"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 2h8l4 4v16H6z"/><path d="M14 2v4h4"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 115 1c0 1.5-2.5 2-2.5 3.5"/><circle cx="12" cy="17" r=".8" fill="currentColor" stroke="none"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32"><rect x="6" y="3" width="20" height="26" rx="2"/><path d="M10 9h12M10 13h12M10 17h6"/><path d="M10 25h12" stroke-dasharray="2 2"/></svg>
+    </div>
+    <div class="brand-text">
+      <h1>PrintScale</h1>
+      <p>Draw &amp; print at true size</p>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button type="button" class="icon-btn" id="btnUndo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg class="icon"><use href="#i-undo"/></svg></button>
+    <button type="button" class="icon-btn" id="btnRedo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg class="icon"><use href="#i-redo"/></svg></button>
+    <span class="topbar-divider" aria-hidden="true"></span>
+    <button type="button" class="icon-btn" id="btnFit" title="Fit page (Ctrl+0)" aria-label="Fit page to screen"><svg class="icon"><use href="#i-fit"/></svg></button>
+    <button type="button" class="icon-btn" id="btnPanel" title="Show/hide panel" aria-label="Show or hide the settings panel"><svg class="icon"><use href="#i-panel"/></svg></button>
+  </div>
+</header>
+
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar">
+
+    <section class="panel-section">
+      <h2>Paper</h2>
+      <div class="field">
+        <label for="paperSize">Size</label>
+        <select id="paperSize">
+          <optgroup label="ISO A series">
+            <option value="a0">A0 — 84.1 × 118.9 cm</option>
+            <option value="a1">A1 — 59.4 × 84.1 cm</option>
+            <option value="a2">A2 — 42.0 × 59.4 cm</option>
+            <option value="a3">A3 — 29.7 × 42.0 cm</option>
+            <option value="a4" selected>A4 — 21.0 × 29.7 cm</option>
+            <option value="a5">A5 — 14.8 × 21.0 cm</option>
+            <option value="a6">A6 — 10.5 × 14.8 cm</option>
+          </optgroup>
+          <optgroup label="ISO B series">
+            <option value="b4">B4 — 25.0 × 35.3 cm</option>
+            <option value="b5">B5 — 17.6 × 25.0 cm</option>
+          </optgroup>
+          <optgroup label="North American">
+            <option value="letter">Letter — 8.5 × 11 in</option>
+            <option value="legal">Legal — 8.5 × 14 in</option>
+            <option value="tabloid">Tabloid — 11 × 17 in</option>
+            <option value="executive">Executive — 7.25 × 10.5 in</option>
+          </optgroup>
+          <optgroup label="Custom">
+            <option value="custom">Custom size…</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="field field-split" id="customSizeRow" hidden>
+        <label>Width <span class="field-unit">cm</span><input type="number" id="customW" min="1" max="300" step="0.1" value="21"></label>
+        <label>Height <span class="field-unit">cm</span><input type="number" id="customH" min="1" max="300" step="0.1" value="29.7"></label>
+      </div>
+      <div class="field">
+        <label>Orientation</label>
+        <div class="segmented" id="orientation" role="group" aria-label="Orientation">
+          <button type="button" data-value="portrait" class="active">Portrait</button>
+          <button type="button" data-value="landscape">Landscape</button>
+        </div>
+      </div>
+      <div class="field field-split">
+        <label>Margin <span class="field-unit">cm</span><input type="number" id="marginInput" min="0" max="10" step="0.1" value="0.5"></label>
+        <label>Grid <span class="field-unit">cm</span><input type="number" id="gridInput" min="0.1" max="10" step="0.1" value="1"></label>
+      </div>
+      <div class="field">
+        <label for="unitSelect">Units</label>
+        <select id="unitSelect">
+          <option value="cm">Centimetres</option>
+          <option value="mm">Millimetres</option>
+          <option value="in">Inches</option>
+        </select>
+      </div>
+      <div class="check-grid">
+        <label class="check"><input type="checkbox" id="showGrid" checked> Show grid</label>
+        <label class="check"><input type="checkbox" id="printGrid"> Print grid</label>
+        <label class="check"><input type="checkbox" id="showMargin" checked> Margin guides</label>
+        <label class="check"><input type="checkbox" id="calibration"> 10 cm ruler</label>
+      </div>
+    </section>
+
+    <section class="panel-section">
+      <h2>Pen &amp; fill</h2>
+      <div class="swatches" id="strokeSwatches" aria-label="Pen colours"></div>
+      <div class="field field-split">
+        <label>Colour <input type="color" id="strokeColor" value="#111827"></label>
+        <label>Width <span class="field-unit">mm</span><input type="number" id="strokeWidth" min="0.05" max="10" step="0.05" value="0.4"></label>
+      </div>
+      <div class="width-presets" id="widthPresets">
+        <button type="button" data-w="0.2">0.2</button>
+        <button type="button" data-w="0.3">0.3</button>
+        <button type="button" data-w="0.5">0.5</button>
+        <button type="button" data-w="0.8">0.8</button>
+        <button type="button" data-w="1.2">1.2</button>
+        <button type="button" data-w="2">2</button>
+      </div>
+      <div class="field field-split">
+        <label>Line style
+          <select id="strokeDash">
+            <option value="solid">Solid</option>
+            <option value="dashed">Dashed</option>
+            <option value="dotted">Dotted</option>
+            <option value="dashdot">Dash-dot</option>
+          </select>
+        </label>
+        <label>Opacity <span class="field-unit">%</span><input type="number" id="opacity" min="5" max="100" step="5" value="100"></label>
+      </div>
+      <div class="field field-split">
+        <label>Fill <input type="color" id="fillColor" value="#60a5fa"></label>
+        <label>Fill opacity <span class="field-unit">%</span><input type="number" id="fillOpacity" min="0" max="100" step="5" value="35"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="noFill" checked> No fill (outline only)</label>
+    </section>
+
+    <section class="panel-section">
+      <h2>Text</h2>
+      <div class="field field-split">
+        <label>Size <span class="field-unit">mm</span><input type="number" id="fontSize" min="1" max="100" step="0.5" value="4"></label>
+        <label>Font
+          <select id="fontFamily">
+            <option value="helvetica">Sans</option>
+            <option value="times">Serif</option>
+            <option value="courier">Mono</option>
+          </select>
+        </label>
+      </div>
+      <div class="field field-split">
+        <label>Colour <input type="color" id="textColor" value="#111827"></label>
+        <label>Align
+          <select id="textAlign">
+            <option value="left">Left</option>
+            <option value="center">Centre</option>
+            <option value="right">Right</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint">Text settings apply to the selected text, or to the next one you add.</p>
+    </section>
+
+    <section class="panel-section" id="selectionSection">
+      <h2>Selection</h2>
+      <p class="hint" id="selectionEmpty">Nothing selected. Choose a tool and draw on the page, or click an object.</p>
+      <div id="selectionFields" class="selection-fields"></div>
+      <div class="button-grid" id="selectionActions" hidden>
+        <button type="button" class="btn small" data-act="duplicate"><svg class="icon"><use href="#i-copy"/></svg>Duplicate</button>
+        <button type="button" class="btn small danger" data-act="delete"><svg class="icon"><use href="#i-trash"/></svg>Delete</button>
+        <button type="button" class="btn small" data-act="front"><svg class="icon"><use href="#i-front"/></svg>To front</button>
+        <button type="button" class="btn small" data-act="back"><svg class="icon"><use href="#i-back"/></svg>To back</button>
+      </div>
+    </section>
+
+    <section class="panel-section">
+      <h2>Export</h2>
+      <button type="button" class="btn primary wide" id="btnPdf"><svg class="icon"><use href="#i-download"/></svg>Download PDF (exact scale)</button>
+      <div class="button-grid">
+        <button type="button" class="btn small" id="btnPng">PNG image</button>
+        <button type="button" class="btn small" id="btnSvg">SVG (vector)</button>
+      </div>
+      <div class="button-grid">
+        <button type="button" class="btn small" id="btnSaveProject"><svg class="icon"><use href="#i-file"/></svg>Save project</button>
+        <button type="button" class="btn small" id="btnOpenProject"><svg class="icon"><use href="#i-file"/></svg>Open project</button>
+      </div>
+      <button type="button" class="btn wide ghost" id="btnPrint"><svg class="icon"><use href="#i-print"/></svg>Print from browser</button>
+      <button type="button" class="btn wide ghost danger-text" id="btnNew">New document</button>
+      <input type="file" id="projectInput" accept=".json,application/json" hidden>
+      <p class="hint">For a true-size print, choose <strong>100% / Actual size</strong> in your printer dialog — never “fit to page”.</p>
+    </section>
+
+    <section class="panel-section">
+      <h2>Layers <span class="count-badge" id="layerCount">0</span></h2>
+      <ul class="layer-list" id="layerList"></ul>
+      <p class="hint" id="layersEmpty">Objects you draw appear here, top-most first.</p>
+    </section>
+
+    <section class="panel-section">
+      <details>
+        <summary><h2 class="summary-h2">Keyboard shortcuts</h2></summary>
+        <dl class="shortcuts">
+          <dt>V</dt><dd>Select tool</dd>
+          <dt>L / R / E</dt><dd>Line / rectangle / ellipse</dd>
+          <dt>P / F / T</dt><dd>Polyline / freehand / text</dd>
+          <dt>I</dt><dd>Insert image</dd>
+          <dt>Del</dt><dd>Delete selection</dd>
+          <dt>Ctrl D</dt><dd>Duplicate selection</dd>
+          <dt>Arrows</dt><dd>Nudge (Shift = 10×)</dd>
+          <dt>[ / ]</dt><dd>Send back / bring forward</dd>
+          <dt>Ctrl Z</dt><dd>Undo</dd>
+          <dt>Ctrl Shift Z</dt><dd>Redo</dd>
+          <dt>Ctrl 0</dt><dd>Fit page</dd>
+          <dt>Ctrl + / −</dt><dd>Zoom in / out</dd>
+          <dt>Ctrl P</dt><dd>Print at true size</dd>
+          <dt>Ctrl S</dt><dd>Save project file</dd>
+          <dt>G</dt><dd>Toggle snapping</dd>
+          <dt>Shift</dt><dd>Constrain angle / square</dd>
+        </dl>
+      </details>
+    </section>
+    <footer class="sidebar-footer">MIT licensed · <a href="https://github.com/trikos529/a4-paper-print-to-scale" target="_blank" rel="noopener">source</a></footer>
+  </aside>
+
+  <main class="main">
+    <div class="toolbar" id="toolbar" role="toolbar" aria-label="Drawing tools">
+      <div class="tool-group">
+        <button type="button" class="tool active" data-tool="select" title="Select (V)" aria-label="Select"><svg class="icon"><use href="#i-cursor"/></svg><span>Select</span></button>
+        <button type="button" class="tool" data-tool="line" title="Line (L)" aria-label="Line"><svg class="icon"><use href="#i-line"/></svg><span>Line</span></button>
+        <button type="button" class="tool" data-tool="rect" title="Rectangle (R)" aria-label="Rectangle"><svg class="icon"><use href="#i-rect"/></svg><span>Rect</span></button>
+        <button type="button" class="tool" data-tool="ellipse" title="Ellipse / circle (E)" aria-label="Ellipse"><svg class="icon"><use href="#i-ellipse"/></svg><span>Ellipse</span></button>
+        <button type="button" class="tool" data-tool="polyline" title="Polyline (P)" aria-label="Polyline"><svg class="icon"><use href="#i-polyline"/></svg><span>Polyline</span></button>
+        <button type="button" class="tool" data-tool="path" title="Freehand (F)" aria-label="Freehand pen"><svg class="icon"><use href="#i-pen"/></svg><span>Pen</span></button>
+        <button type="button" class="tool" data-tool="text" title="Text (T)" aria-label="Text"><svg class="icon"><use href="#i-text"/></svg><span>Text</span></button>
+        <button type="button" class="tool" data-tool="image" title="Image (I)" aria-label="Insert image"><svg class="icon"><use href="#i-image"/></svg><span>Image</span></button>
+      </div>
+      <span class="tool-divider" aria-hidden="true"></span>
+      <div class="snap-group">
+        <label class="check compact" title="Snap coordinates to the grid (G)"><input type="checkbox" id="snapToggle" checked> Snap</label>
+        <select id="snapStep" class="mini-select" aria-label="Snap step">
+          <option value="0.1">1 mm</option>
+          <option value="0.2">2 mm</option>
+          <option value="0.25">2.5 mm</option>
+          <option value="0.5" selected>5 mm</option>
+          <option value="1">1 cm</option>
+          <option value="2.54">1 in</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="stage-scroll" id="stageScroll">
+      <div class="stage" id="stage">
+        <div class="ruler-corner" id="rulerCorner">cm</div>
+        <div class="ruler ruler-h" id="rulerH" aria-hidden="true"></div>
+        <div class="ruler ruler-v" id="rulerV" aria-hidden="true"></div>
+        <div class="page-scaler" id="pageScaler">
+          <div class="page" id="page">
+            <svg id="paperSvg" xmlns="http://www.w3.org/2000/svg">
+              <defs id="svgDefs"></defs>
+              <g id="gGrid"></g>
+              <g id="gMargin"></g>
+              <g id="gObjects"></g>
+              <g id="gCalibration"></g>
+              <g id="gOverlay"></g>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="page-hint" id="pageHint">
+        <div class="hint-card">
+          <strong>Blank page</strong>
+          <p>Pick a tool above and draw. Every value is a real measurement.</p>
+          <div class="hint-actions">
+            <button type="button" class="btn small" id="hintExample">Load example</button>
+            <button type="button" class="btn small ghost" id="hintDismiss">Dismiss</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="statusbar">
+      <span class="status-item" id="statusPos">0, 0 cm</span>
+      <span class="status-sep" aria-hidden="true">·</span>
+      <span class="status-item" id="statusSel"></span>
+      <span class="status-spacer"></span>
+      <span class="status-item" id="statusMsg">Ready</span>
+      <span class="status-item status-zoom" id="statusZoom">100%</span>
+    </div>
+
+    <div class="zoom-cluster">
+      <button type="button" class="icon-btn" id="zoomOut" title="Zoom out (Ctrl+−)" aria-label="Zoom out"><svg class="icon"><use href="#i-minus"/></svg></button>
+      <span id="zoomLabel">100%</span>
+      <button type="button" class="icon-btn" id="zoomIn" title="Zoom in (Ctrl++)" aria-label="Zoom in"><svg class="icon"><use href="#i-plus"/></svg></button>
+      <button type="button" class="icon-btn" id="zoomFit" title="Fit page (Ctrl+0)" aria-label="Fit page"><svg class="icon"><use href="#i-fit"/></svg></button>
+    </div>
+  </main>
+</div>
+
+<div class="measure-tip" id="measureTip" hidden></div>
+
+<noscript><p class="noscript">PrintScale needs JavaScript enabled.</p></noscript>
+
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
